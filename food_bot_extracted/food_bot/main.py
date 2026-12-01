@@ -207,6 +207,10 @@ async def on_error(event: ErrorEvent):
 
 async def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.info(
+        "BOT_TOKEN status: %s",
+        "configured" if config.BOT_TOKEN else "missing",
+    )
     if not config.BOT_TOKEN:
         raise SystemExit(".env fayliga BOT_TOKEN yozing")
     if not config.ADMIN_IDS:
