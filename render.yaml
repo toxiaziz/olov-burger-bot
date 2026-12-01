@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: olov-burger-bot
+    runtime: python
+    buildCommand: "python -m pip install -r food_bot_extracted/food_bot/requirements.txt"
+    startCommand: "python bot.py"
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: APP_NAME
+        value: Olov Burger
+      - key: DELIVERY_FEE
+        value: "15000"
+      - key: FREE_DELIVERY_FROM
+        value: "150000"
+      - key: BONUS_PERCENT
+        value: "3"
+      - key: DB_PATH
+        value: /var/data/food.db
+    disk:
+      name: olov-burger-data
+      mountPath: /var/data
+      sizeGB: 1

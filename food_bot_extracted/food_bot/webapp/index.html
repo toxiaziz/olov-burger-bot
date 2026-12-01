@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>Olov Burger</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#111;--card:#1d1d1d;--accent:#ffb800;--muted:#a7a7a7}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+    html,body{width:100%;min-height:100vh;min-height:100dvh}.app{width:100%;max-width:none;margin:0;padding-bottom:calc(82px + env(safe-area-inset-bottom))}.top{position:sticky;top:0;z-index:5;padding:12px 16px 10px;background:rgba(17,17,17,.97);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .brand{display:flex;align-items:center;justify-content:space-between}.brand h1{margin:0;font-size:22px}.coins{background:#302400;color:#ffd84d;padding:8px 11px;border-radius:20px;font-weight:800}
+    .search{width:100%;margin-top:10px;border:1px solid #343434;border-radius:14px;padding:13px 14px;background:#242424;color:#fff;outline:none}.search:focus{border-color:#ffb800;box-shadow:0 0 0 3px rgba(255,184,0,.10)}
+    .section{display:none;padding:12px 16px}.section.active{display:block}.cats{display:flex;gap:8px;overflow:auto;padding:2px 0 14px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cat{border:1px solid #343434;border-radius:18px;padding:10px 14px;background:#222;color:#ddd;white-space:nowrap}.cat.active{background:var(--accent);border-color:var(--accent);color:#171717;font-weight:800;box-shadow:0 6px 18px rgba(255,184,0,.18)}
+    .promo{height:130px;border-radius:18px;margin-bottom:14px;padding:18px;background:linear-gradient(125deg,#ffbf22,#f16e16);color:#171717;display:flex;align-items:flex-end;justify-content:space-between;overflow:hidden}.promo b{font-size:22px}.promo span{font-weight:700}.promo small{display:block;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product{background:var(--card);border:1px solid #2d2d2d;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.14)}.product img{width:100%;aspect-ratio:1.25/1;height:auto;object-fit:cover;background:#333}.product-body{padding:11px}.product h3{font-size:15px;line-height:20px;margin:0 0 7px;min-height:40px}.price{color:var(--accent);font-size:16px;font-weight:900}.add{width:100%;border:0;border-radius:11px;margin-top:10px;padding:11px;background:var(--accent);color:#1b1b1b;font-weight:900}
+    .product-placeholder{height:150px;display:grid;place-items:center;font-size:72px;background:linear-gradient(145deg,#30251a,#1f2a36)}.sold{color:#ff7b72;font-size:12px;margin-bottom:4px}.add:disabled{background:#3a3a3a;color:#888}
+    .nav{position:fixed;z-index:10;bottom:0;left:0;transform:none;width:100%;display:grid;grid-template-columns:repeat(4,1fr);background:#202020;border-top:1px solid #333;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+    .nav button{border:0;background:none;color:#aaa;padding:5px;font-size:11px}.nav button b{display:block;font-size:20px}.nav button.active{color:#ffd84d}
+    .card{background:var(--card);border-radius:16px;padding:14px;margin:8px 0}.cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #333;padding:10px 0}.qty{display:flex;align-items:center;gap:10px}.qty button{width:30px;height:30px;border:0;border-radius:50%;background:#3a3a3a;color:#fff}.checkout{width:100%;border:0;border-radius:12px;padding:14px;background:var(--accent);color:#171717;font-weight:900}.total{display:flex;justify-content:space-between;margin:14px 0;font-size:18px}
+    input,textarea{width:100%;border:1px solid #3a3a3a;border-radius:10px;padding:11px;margin:6px 0;background:#292929;color:#fff}.tap{display:block;width:210px;height:210px;margin:28px auto;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffcb50,#ff9d16 60%,#c55a00);box-shadow:0 12px 30px #ff9d1633;font-size:34px;font-weight:900;color:#fff}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--card);border-radius:14px;padding:12px;text-align:center}.stat b{display:block;color:#ffd84d;font-size:20px}.game-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.game-actions button{border:0;border-radius:12px;padding:12px;background:#303030;color:#fff;font-weight:800}.leaderboard{margin-top:12px}
+    .empty{text-align:center;color:var(--muted);padding:40px 10px}.toast{position:fixed;z-index:30;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;color:#111;border-radius:20px;padding:10px 16px;display:none;font-weight:800}
+    .menu-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.menu-tools b{font-size:14px}.sort-select{border:1px solid #343434;border-radius:12px;background:#242424;color:#fff;padding:9px 12px;outline:none}
+    .grid.compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.grid.compact .product h3{font-size:12px;line-height:16px;min-height:32px}.grid.compact .product-body{padding:7px}.grid.compact .price{font-size:13px}.grid.compact .add{padding:8px;font-size:12px}
+    .snake-card{text-align:center}.snake-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.snake-title b{color:#ffd84d}.snake-board{width:min(82vw,320px);aspect-ratio:1;margin:auto;border-radius:14px;background:#181d16;border:2px solid #4c6335;touch-action:none}.snake-controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);justify-content:center;gap:7px;margin-top:10px}.snake-controls button{border:0;border-radius:12px;background:#303030;color:#fff;font-size:22px;font-weight:900}.snake-controls .up{grid-column:2}.snake-controls .left{grid-column:1;grid-row:2}.snake-controls .down{grid-column:2;grid-row:2}.snake-controls .right{grid-column:3;grid-row:2}.snake-start{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:#f2b400;color:#171717;font-weight:900}
+    .game-lobby{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.game-app{min-height:112px;border:0;border-radius:18px;padding:10px 6px;color:#fff;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.24)}.game-app b{display:block;font-size:38px;line-height:44px}.game-app span{display:block;font-size:12px;margin-top:4px}.game-app.snake-app{background:linear-gradient(145deg,#2f7548,#16352a)}.game-app.chess-app{background:linear-gradient(145deg,#8a7257,#3d3024)}.game-app.checkers-app{background:linear-gradient(145deg,#b64848,#4d1d26)}.game-screen{display:none}.game-screen.active{display:block}.board-screen{border-radius:18px;padding:12px;margin-top:10px;background:linear-gradient(145deg,#29213a,#17131f)}.board-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.board-head b{color:#ffd84d}.board-head button{border:0;border-radius:10px;padding:8px 10px;background:#38303e;color:#fff}.board-grid{display:grid;grid-template-columns:repeat(8,1fr);width:min(88vw,380px);aspect-ratio:1;margin:auto;border-radius:10px;overflow:hidden;border:3px solid #d9b98c}.board-cell{border:0;padding:0;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(20px,7vw,36px);line-height:1;cursor:pointer}.board-cell.light{background:#f0d9b5}.board-cell.dark{background:#b58863}.board-cell.selected{box-shadow:inset 0 0 0 4px #ffd84d}.board-cell.target{box-shadow:inset 0 0 0 4px #58d68d}.checkers-cell.light{background:#f1d6a4}.checkers-cell.dark{background:#7b4d36}.checkers-cell .piece{width:70%;height:70%;border-radius:50%;border:3px solid rgba(255,255,255,.65);box-shadow:0 3px 5px rgba(0,0,0,.35)}.checkers-cell .piece.white{background:#f4f4f4}.checkers-cell .piece.black{background:#252525}.board-status{text-align:center;min-height:24px;margin-top:8px;color:#f8d86b;font-weight:800}
+    .game-app.click-app{background:linear-gradient(145deg,#ffb800,#c85e16)}.game-app.timer-app{background:linear-gradient(145deg,#44a7df,#174a82)}.click-screen,.timer-screen{border-radius:18px;padding:14px;margin-top:10px;text-align:center}.click-screen{background:linear-gradient(145deg,#4d2513,#24110b)}.timer-screen{background:linear-gradient(145deg,#18304e,#101c30)}.click-screen .tap{margin:16px auto}.timer-score{text-align:center;color:#ffd84d;font-size:18px;height:28px;font-weight:800}.screen-head{display:flex;align-items:center;justify-content:space-between}.screen-head b{color:#ffd84d}.screen-head button{border:0;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.12);color:#fff}
+    .game-app.ttt-app{background:linear-gradient(145deg,#a16df4,#3c2777)}.ttt-screen{border-radius:18px;padding:14px;margin-top:10px;text-align:center;background:linear-gradient(145deg,#37245e,#171128)}.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);width:min(78vw,300px);aspect-ratio:1;margin:12px auto;gap:7px}.ttt-cell{border:0;border-radius:14px;background:#4a3a68;color:#fff;font-size:58px;font-weight:900;line-height:1;box-shadow:0 5px 14px rgba(0,0,0,.22)}.ttt-status{min-height:24px;color:#ffd84d;font-weight:900}.ttt-reset{width:min(78vw,300px);border:0;border-radius:12px;padding:12px;background:#ffd84d;color:#171717;font-weight:900}
+    @media(min-width:700px){.app{max-width:1100px;margin:auto}.top{padding-left:24px;padding-right:24px}.section{padding:16px 24px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.promo{height:180px}.promo b{font-size:30px}}
+    @media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand"><h1 id="appName">🍔 Olov Burger</h1><div class="coins">🪙 <span id="coins">0</span></div></div><input id="search" class="search" placeholder="Taom qidirish"></header>
+
+  <main id="menu" class="section active">
+    <div class="promo"><div><b>Olov Burger xizmati</b><small>Tez, mazali, qulay</small></div><span>🍔</span></div>
+    <div id="categories" class="cats"></div>
+    <div class="menu-tools"><b>Mahsulotlar</b><select id="sort" class="sort-select" aria-label="Saralash"><option value="default">Standart tartib</option><option value="az">A–Z</option><option value="cheap">Arzonidan</option><option value="expensive">Qimmatidan</option></select></div>
+    <div id="products" class="grid"></div>
+  </main>
+
+  <main id="cart" class="section">
+    <h2>🛒 Savatcha</h2><div id="cartRows"></div><div id="checkoutCard" class="card" style="display:none">
+      <input id="name" placeholder="Ismingiz"><input id="phone" placeholder="Telefon raqam"><input id="address" placeholder="Yetkazish manzili"><textarea id="comment" placeholder="Izoh"></textarea>
+      <button class="checkout" id="checkout">Buyurtma berish</button>
+    </div>
+  </main>
+
+  <main id="game" class="section">
+    <h2>🎮 Olov Burger Arena</h2><div class="stats"><div class="stat">Tanga<b id="gameCoins">0</b></div><div class="stat">XP<b id="xp">0</b></div><div class="stat">Daraja<b id="level">1</b></div></div>
+    <div class="game-actions"><button id="daily">🎁 Kunlik sovg'a</button><button id="convert">💱 Tangani bonusga</button><button id="friend">👥 Do‘st taklif qilish</button></div>
+    <div class="game-lobby">
+      <button class="game-app click-app" data-game="click"><b>👆</b><span>Click</span></button>
+      <button class="game-app timer-app" data-game="timer"><b>⏱</b><span>10 soniya</span></button>
+      <button class="game-app snake-app" data-game="snake"><b>🐍</b><span>Ilon</span></button>
+      <button class="game-app chess-app" data-game="chess"><b>♟</b><span>Shaxmat</span></button>
+      <button class="game-app checkers-app" data-game="checkers"><b>⚫</b><span>Shashka</span></button>
+      <button class="game-app ttt-app" data-game="ttt"><b>⭕</b><span>X / O</span></button>
+    </div>
+    <div id="clickGame" class="game-screen click-screen">
+      <div class="screen-head"><b>👆 Click o‘yini</b><button data-close-game>X</button></div>
+      <button class="tap" id="tap">BOS!</button>
+    </div>
+    <div id="timerGame" class="game-screen timer-screen">
+      <div class="screen-head"><b>⏱ 10 soniyalik o‘yin</b><button data-close-game>X</button></div>
+      <div id="gameTime" class="timer-score"></div>
+      <button class="tap" id="timerTap">BOS!</button>
+      <button id="timerStart" class="snake-start">O‘yinni boshlash</button>
+    </div>
+    <div id="snakeGame" class="game-screen snake-card">
+      <div class="snake-title"><b>🐍 Ilon o‘yini</b><span id="snakeScore">Ball: 0</span></div>
+      <canvas id="snakeCanvas" class="snake-board" width="320" height="320"></canvas>
+      <button id="snakeStart" class="snake-start">O‘yinni boshlash</button>
+      <div class="snake-controls">
+        <button class="up" data-dir="up">▲</button>
+        <button class="left" data-dir="left">◀</button>
+        <button class="down" data-dir="down">▼</button>
+        <button class="right" data-dir="right">▶</button>
+      </div>
+    </div>
+    <div id="chessGame" class="game-screen board-screen">
+      <div class="board-head"><b>♟ Shaxmat</b><button data-close-game>X</button></div>
+      <div id="chessBoard" class="board-grid"></div>
+      <div id="chessStatus" class="board-status">Oq figuralar yurishi</div>
+    </div>
+    <div id="checkersGame" class="game-screen board-screen">
+      <div class="board-head"><b>⚫ Shashka</b><button data-close-game>X</button></div>
+      <div id="checkersBoard" class="board-grid"></div>
+      <div id="checkersStatus" class="board-status">Oq doiralar yuradi</div>
+    </div>
+    <div id="tttGame" class="game-screen ttt-screen">
+      <div class="screen-head"><b>⭕ X / O</b><button data-close-game>X</button></div>
+      <div id="tttStatus" class="ttt-status">X yuradi</div>
+      <div id="tttBoard" class="ttt-board"></div>
+      <button id="tttReset" class="ttt-reset">Qayta boshlash</button>
+    </div>
+    <div class="card leaderboard"><b>🏆 TOP-10</b><div id="top"></div></div>
+  </main>
+
+  <main id="profile" class="section">
+    <h2>👤 Profil</h2><div class="card" id="profileInfo"></div>
+    <div class="card"><b>🎨 Menyu ko‘rinishi</b><div class="game-actions" style="margin-top:10px"><button id="layoutComfort">Katta kartalar</button><button id="layoutCompact">Ixcham menyu</button></div></div>
+    <h3>📜 Buyurtmalar</h3><div id="orders"></div>
+  </main>
+</div>
+
+<nav class="nav"><button class="active" data-tab="menu"><b>🍽</b>Menyu</button><button data-tab="cart"><b>🛒</b>Savat</button><button data-tab="game"><b>🎮</b>O‘yin</button><button data-tab="profile"><b>👤</b>Profil</button></nav>
+<div id="toast" class="toast"></div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+if (typeof tg?.requestFullscreen==="function" && Number.parseFloat(tg.version||"0")>=7.0) {
+  tg.requestFullscreen();
+}
+const initData=tg?.initData||"";let state={categories:[],products:[],cart:{items:[]},profile:{}};
+async function api(action,extra={}){const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData,action,...extra})});const d=await r.json();if(!r.ok)throw new Error(d.reason||"Xatolik");return d}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(e.timer);e.timer=setTimeout(()=>e.style.display="none",2200)}
+function money(n){return Number(n).toLocaleString("uz-UZ")+" so‘m"}
+function image(p){return p.image?"/"+p.image:""}
+async function load(){try{const d=await api("app_data");state={...state,...d};document.getElementById("appName").textContent="🍔 "+(d.appName||"Olov Burger");renderCategories();renderProducts();renderCart();renderProfile();renderGame()}catch(e){document.querySelector(".app").innerHTML="<h2 style='text-align:center;padding:40px'>Telegram ichida oching</h2>"}}
+function renderCategories(){const el=document.getElementById("categories");el.innerHTML=state.categories.map(c=>`<button class="cat" data-cid="${c.id}">${c.name}</button>`).join("");el.firstElementChild?.classList.add("active");el.onclick=async e=>{const b=e.target.closest("[data-cid]");if(!b)return;el.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active");const d=await api("catalog",{category:b.dataset.cid});state.products=d.products;renderProducts()}}
+function filtered(){const q=document.getElementById("search").value.trim().toLowerCase();const sort=document.getElementById("sort")?.value||"default";const rows=state.products.filter(p=>p.name.toLowerCase().includes(q));if(sort==="az")return rows.sort((a,b)=>a.name.localeCompare(b.name,"uz"));if(sort==="cheap")return rows.sort((a,b)=>Number(a.final_price||a.price)-Number(b.final_price||b.price));if(sort==="expensive")return rows.sort((a,b)=>Number(b.final_price||b.price)-Number(a.final_price||a.price));return rows}
+function categoryEmoji(p){const n=String(p.category||"").toLowerCase();if(n.includes("burger"))return "🍔";if(n.includes("lavash"))return "🌯";if(n.includes("hot"))return "🌭";if(n.includes("snack")||n.includes("fri"))return "🍟";if(n.includes("salat"))return "🥗";if(n.includes("ichim"))return "🥤";if(n.includes("shirin"))return "🍰";if(n.includes("sous"))return "🥫";if(n.includes("combo"))return "🍱";return "🍽"}
+function renderProducts(){document.getElementById("products").innerHTML=filtered().map(p=>`<article class="product">${p.image?`<img src="${image(p)}" alt="">`:`<div class="product-placeholder">${categoryEmoji(p)}</div>`}<div class="product-body"><h3>${p.name}</h3>${p.sold_out?'<div class="sold">Hozircha tugagan</div>':""}<div class="price">${money(p.final_price||p.price)}</div><button class="add" data-pid="${p.id}" ${p.sold_out?'disabled':''}>${p.sold_out?"Tugagan":"Savatchaga"}</button></div></article>`).join("")||"<div class='empty'>Mahsulot topilmadi</div>"}
+document.getElementById("search").oninput=renderProducts;
+document.getElementById("sort").onchange=renderProducts;
+document.getElementById("products").onclick=async e=>{const b=e.target.closest("[data-pid]");if(!b)return;tg?.HapticFeedback?.impactOccurred("light");const d=await api("cart_add",{product:b.dataset.pid,qty:1});state.cart=d.cart;renderCart();toast("Savatchaga qo‘shildi")};
+function renderCart(){const s=state.cart;const el=document.getElementById("cartRows");el.innerHTML=s.items?.length?s.items.map(i=>`<div class="cart-row"><div><b>${i.name}</b><br>${money(i.price*i.qty)}</div><div class="qty"><button data-dec="${i.id}">−</button><b>${i.qty}</b><button data-inc="${i.id}">+</button></div></div>`).join(""):"<div class='empty'>Savatchangiz bo‘sh</div>";if(s.items?.length){el.innerHTML+=`<div class="total"><b>Jami</b><b>${money(s.total)}</b></div>`;document.getElementById("checkoutCard").style.display="block"}else document.getElementById("checkoutCard").style.display="none"}
+document.getElementById("cartRows").onclick=async e=>{const inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");if(!inc&&!dec)return;const pid=inc?.dataset.inc||dec.dataset.dec;const item=state.cart.items.find(i=>i.id==pid);const qty=inc?item.qty+1:item.qty-1;const d=await api("cart_set",{product:pid,qty});state.cart=d.cart;renderCart()};
+document.getElementById("checkout").onclick=async()=>{try{const d=await api("checkout",{name:document.getElementById("name").value,phone:document.getElementById("phone").value,address:document.getElementById("address").value,comment:document.getElementById("comment").value});tg?.showAlert(`Buyurtma #${d.orderId} qabul qilindi`);state.cart={items:[],total:0};renderCart();load()}catch(e){tg?.showAlert(e.message)}};
+function renderProfile(){document.getElementById("profileInfo").innerHTML=`<b>Daraja:</b> ${state.profile.level||1}<br><b>Bonus:</b> ${(state.profile.coins||0)*10} so‘m<br><b>Tangalar:</b> ${state.profile.coins||0}`}
+function renderGame(){document.getElementById("coins").textContent=state.profile.coins||0;document.getElementById("gameCoins").textContent=state.profile.coins||0;document.getElementById("xp").textContent=state.profile.xp||0;document.getElementById("level").textContent=state.profile.level||1;document.getElementById("top").innerHTML=(state.leaderboard||[]).map((r,i)=>`<div>${i+1}. ${r.name||"Foydalanuvchi"} — ${r.coins} tanga</div>`).join("")||"Hozircha bo‘sh"}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById(b.dataset.tab).classList.add("active");if(b.dataset.tab==="profile")loadOrders()});
+async function loadOrders(){const d=await api("history");document.getElementById("orders").innerHTML=d.orders.length?d.orders.map(o=>`<div class="card">#${o.id} — ${money(o.total)}<br>${o.status}</div>`).join(""):"<div class='empty'>Buyurtmalar yo‘q</div>"}
+function setLayout(mode){
+  const grid=document.getElementById("products");
+  grid.classList.toggle("compact",mode==="compact");
+  localStorage.setItem("tezovqat_layout",mode);
+  toast(mode==="compact"?"Ixcham menyu yoqildi":"Katta kartalar yoqildi");
+}
+document.getElementById("layoutComfort").onclick=()=>setLayout("comfort");
+document.getElementById("layoutCompact").onclick=()=>setLayout("compact");
+async function normalTap(){const d=await api("click",{amount:1});state.profile=d.profile;renderGame()}
+document.getElementById("tap").onclick=normalTap;
+document.getElementById("daily").onclick=async()=>{const d=await api("daily");tg?.showAlert(d.ok?`+${d.reward} tanga! Zanjir: ${d.streak} kun`:d.reason);load()};
+document.getElementById("convert").onclick=async()=>{const d=await api("convert",{coins:100});tg?.showAlert(d.ok?`+${d.bonus} bonus qo‘shildi`:d.reason);load()};
+document.getElementById("friend").onclick=()=>{tg?.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent("Olov Burgerga qo‘shiling")}`)};
+const savedLayout=localStorage.getItem("tezovqat_layout");
+if(savedLayout==="compact")document.getElementById("products").classList.add("compact");
+let timerPlaying=false,timerScore=0,timerLeft=10,timerInterval=null;
+const timerTap=document.getElementById("timerTap");
+timerTap.onclick=()=>{
+  if(!timerPlaying)return;
+  timerScore++;
+  tg?.HapticFeedback?.impactOccurred("light");
+  document.getElementById("gameTime").textContent=`Qolgan: ${timerLeft}s | Ball: ${timerScore}`;
+};
+document.getElementById("timerStart").onclick=()=>{
+  if(timerPlaying)return;
+  clearInterval(timerInterval);
+  timerPlaying=true;timerScore=0;timerLeft=10;
+  document.getElementById("timerStart").textContent="O‘yin davom etmoqda";
+  document.getElementById("gameTime").textContent=`Qolgan: ${timerLeft}s | Ball: ${timerScore}`;
+  timerInterval=setInterval(async()=>{
+    timerLeft--;
+    document.getElementById("gameTime").textContent=timerLeft>0
+      ?`Qolgan: ${timerLeft}s | Ball: ${timerScore}`
+      :"Natija hisoblanmoqda...";
+    if(timerLeft<=0){
+      clearInterval(timerInterval);timerPlaying=false;
+      const d=await api("mini_game",{score:timerScore});
+      state.profile=d.profile;
+      renderGame();
+      document.getElementById("timerStart").textContent="Qayta boshlash";
+      document.getElementById("gameTime").textContent=`Natija: ${timerScore} ball`;
+      tg?.showAlert(`Ball: ${timerScore}, mukofot: ${d.reward} tanga`);
+    }
+  },1000);
+};
+
+const snakeCanvas=document.getElementById("snakeCanvas");
+const snakeCtx=snakeCanvas.getContext("2d");
+const snakeSize=16, snakeCell=snakeCanvas.width/snakeSize;
+let snake=[],snakeFood=null,snakeDirection={x:1,y:0},snakeNextDirection={x:1,y:0};
+let snakeScore=0,snakeTimer=null,snakeRunning=false;
+
+function snakeRandomFood(){
+  let next;
+  do{
+    next={x:Math.floor(Math.random()*snakeSize),y:Math.floor(Math.random()*snakeSize)};
+  }while(snake.some(part=>part.x===next.x&&part.y===next.y));
+  return next;
+}
+
+function snakeDraw(){
+  snakeCtx.fillStyle="#181d16";
+  snakeCtx.fillRect(0,0,snakeCanvas.width,snakeCanvas.height);
+  snakeCtx.strokeStyle="rgba(255,255,255,.035)";
+  for(let i=0;i<=snakeSize;i++){
+    snakeCtx.beginPath();snakeCtx.moveTo(i*snakeCell,0);snakeCtx.lineTo(i*snakeCell,snakeCanvas.height);snakeCtx.stroke();
+    snakeCtx.beginPath();snakeCtx.moveTo(0,i*snakeCell);snakeCtx.lineTo(snakeCanvas.width,i*snakeCell);snakeCtx.stroke();
+  }
+  if(snakeFood){
+    snakeCtx.fillStyle="#ffb800";
+    snakeCtx.beginPath();
+    snakeCtx.arc((snakeFood.x+.5)*snakeCell,(snakeFood.y+.5)*snakeCell,snakeCell*.35,0,Math.PI*2);
+    snakeCtx.fill();
+  }
+  snake.forEach((part,index)=>{
+    snakeCtx.fillStyle=index===0?"#58d68d":"#35a66a";
+    snakeCtx.beginPath();
+    snakeCtx.roundRect(part.x*snakeCell+2,part.y*snakeCell+2,snakeCell-4,snakeCell-4,6);
+    snakeCtx.fill();
+  });
+}
+
+async function snakeEnd(){
+  if(!snakeRunning)return;
+  snakeRunning=false;
+  clearInterval(snakeTimer);
+  const earned=Math.min(100,snakeScore*5);
+  try{
+    const d=await api("mini_game",{score:earned});
+    state.profile=d.profile;
+    renderGame();
+  }catch(e){}
+  tg?.HapticFeedback?.notificationOccurred("warning");
+  tg?.showAlert(`Ilon o‘yini tugadi. Ball: ${snakeScore}`);
+  document.getElementById("snakeStart").textContent="Qayta boshlash";
+}
+
+function snakeStep(){
+  snakeDirection=snakeNextDirection;
+  const head={x:snake[0].x+snakeDirection.x,y:snake[0].y+snakeDirection.y};
+  if(head.x<0||head.y<0||head.x>=snakeSize||head.y>=snakeSize||snake.some(part=>part.x===head.x&&part.y===head.y)){
+    snakeEnd();
+    return;
+  }
+  snake.unshift(head);
+  if(head.x===snakeFood.x&&head.y===snakeFood.y){
+    snakeScore++;
+    document.getElementById("snakeScore").textContent=`Ball: ${snakeScore}`;
+    snakeFood=snakeRandomFood();
+    tg?.HapticFeedback?.impactOccurred("light");
+  }else{
+    snake.pop();
+  }
+  snakeDraw();
+}
+
+function snakeSetDirection(dir){
+  const directions={
+    up:{x:0,y:-1},down:{x:0,y:1},
+    left:{x:-1,y:0},right:{x:1,y:0},
+  };
+  const next=directions[dir];
+  if(next&&!(next.x===-snakeDirection.x&&next.y===-snakeDirection.y)){
+    snakeNextDirection=next;
+  }
+}
+
+document.getElementById("snakeStart").onclick=()=>{
+  clearInterval(snakeTimer);
+  snake=[{x:7,y:8},{x:6,y:8},{x:5,y:8}];
+  snakeDirection={x:1,y:0};snakeNextDirection={x:1,y:0};
+  snakeScore=0;snakeRunning=true;
+  document.getElementById("snakeScore").textContent="Ball: 0";
+  document.getElementById("snakeStart").textContent="O‘yinda";
+  snakeFood=snakeRandomFood();
+  snakeDraw();
+  snakeTimer=setInterval(snakeStep,170);
+};
+
+document.querySelectorAll("[data-dir]").forEach(button=>{
+  button.onclick=()=>snakeSetDirection(button.dataset.dir);
+});
+
+document.addEventListener("keydown",event=>{
+  const keys={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+  if(keys[event.key]){event.preventDefault();snakeSetDirection(keys[event.key]);}
+});
+
+let snakeTouch=null;
+snakeCanvas.addEventListener("touchstart",event=>{
+  const point=event.changedTouches[0];snakeTouch={x:point.clientX,y:point.clientY};
+},{passive:true});
+snakeCanvas.addEventListener("touchend",event=>{
+  if(!snakeTouch)return;
+  const point=event.changedTouches[0];
+  const dx=point.clientX-snakeTouch.x,dy=point.clientY-snakeTouch.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>20){
+    snakeSetDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+  }
+},{passive:true});
+
+snakeDraw();
+document.querySelectorAll("[data-game]").forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll(".game-screen").forEach(screen=>screen.classList.remove("active"));
+    const target=document.getElementById(button.dataset.game+"Game");
+    if(target)target.classList.add("active");
+  };
+});
+document.querySelectorAll("[data-close-game]").forEach(button=>{
+  button.onclick=()=>{
+    button.closest(".game-screen").classList.remove("active");
+  };
+});
+
+const chessPieces={
+  0:["♜","♞","♝","♛","♚","♝","♞","♜"],
+  1:["♟","♟","♟","♟","♟","♟","♟","♟"],
+  6:["♙","♙","♙","♙","♙","♙","♙","♙"],
+  7:["♖","♘","♗","♕","♔","♗","♘","♖"],
+};
+let chessBoard=Array.from({length:8},(_,row)=>chessPieces[row]?[...chessPieces[row]]:Array(8).fill(""));
+let chessSelected=null,chessTurn="white";
+function chessColor(piece){
+  if(!piece)return "";
+  return "♙♖♘♗♕♔".includes(piece)?"white":"black";
+}
+function chessBasePiece(piece){
+  return piece.toLower();
+}
+function chessLegalMove(from,to,piece){
+  const dr=to.row-from.row,dc=to.col-from.col;
+  const target=chessBoard[to.row][to.col];
+  if(target&&chessColor(target)===chessColor(piece))return false;
+  const color=chessColor(piece);
+  const base=chessBasePiece(piece);
+  if(base==="♙".toLower()||base==="♟".toLower()){
+    if(piece==="♙"){
+      if(dc===0&&dr===-1&&!target)return true;
+      if(dc===0&&dr===-2&&from.row===6&&!target&&!chessBoard[from.row-1][from.col])return true;
+      if(Math.abs(dc)===1&&dr===-1&&target)return true;
+    }else{
+      if(dc===0&&dr===1&&!target)return true;
+      if(dc===0&&dr===2&&from.row===1&&!target&&!chessBoard[from.row+1][from.col])return true;
+      if(Math.abs(dc)===1&&dr===1&&target)return true;
+    }
+  }
+  if(piece==="♖"||piece==="♜")return dr===0||dc===0;
+  if(piece==="♘"||piece==="♞")return Math.abs(dr)*Math.abs(dc)===2;
+  if(piece==="♗"||piece==="♝")return Math.abs(dr)===Math.abs(dc);
+  if(piece==="♕"||piece==="♛")return dr===0||dc===0||Math.abs(dr)===Math.abs(dc);
+  if(piece==="♔"||piece==="♚")return Math.max(Math.abs(dr),Math.abs(dc))===1;
+  return false;
+}
+function renderChess(){
+  const board=document.getElementById("chessBoard");
+  board.innerHTML="";
+  for(let row=0;row<8;row++){
+    for(let col=0;col<8;col++){
+      const button=document.createElement("button");
+      button.className=`board-cell ${(row+col)%2?"dark":"light"}${chessSelected&&chessSelected.row===row&&chessSelected.col===col?" selected":""}`;
+      button.textContent=chessBoard[row][col];
+      button.onclick=()=>chessClick(row,col);
+      board.appendChild(button);
+    }
+  }
+}
+function chessClick(row,col){
+  const piece=chessBoard[row][col];
+  if(chessSelected){
+    const selectedPiece=chessBoard[chessSelected.row][chessSelected.col];
+    if(chessColor(selectedPiece)===chessTurn&&chessLegalMove(chessSelected,{row,col},selectedPiece)){
+      chessBoard[row][col]=selectedPiece;
+      chessBoard[chessSelected.row][chessSelected.col]="";
+      chessTurn=chessTurn==="white"?"black":"white";
+      document.getElementById("chessStatus").textContent=chessTurn==="white"?"Oq figuralar yurishi":"Qora figuralar yurishi";
+      chessSelected=null;
+      renderChess();
+      return;
+    }
+  }
+  if(piece&&chessColor(piece)===chessTurn){
+    chessSelected={row,col};
+    renderChess();
+  }else{
+    chessSelected=null;
+    renderChess();
+  }
+}
+renderChess();
+
+let checkersBoard=Array.from({length:8},(_,row)=>Array.from({length:8},(_,col)=>{
+  if((row+col)%2===1&&row<3)return "b";
+  if((row+col)%2===1&&row>4)return "w";
+  return "";
+}));
+let checkersTurn="w",checkersSelected=null;
+function renderCheckers(){
+  const board=document.getElementById("checkersBoard");
+  board.innerHTML="";
+  for(let row=0;row<8;row++){
+    for(let col=0;col<8;col++){
+      const value=checkersBoard[row][col];
+      const button=document.createElement("button");
+      button.className=`board-cell checkers-cell ${(row+col)%2?"dark":"light"}${checkersSelected&&checkersSelected.row===row&&checkersSelected.col===col?" selected":""}`;
+      if(value)button.innerHTML=`<span class="piece ${value==="w"?"white":"black"}"></span>`;
+      button.onclick=()=>checkersClick(row,col);
+      board.appendChild(button);
+    }
+  }
+}
+function checkersClick(row,col){
+  const piece=checkersBoard[row][col];
+  if(checkersSelected){
+    const from=checkersSelected;
+    const selected=checkersBoard[from.row][from.col];
+    const dr=row-from.row,dc=col-from.col;
+    const target=checkersBoard[row][col];
+    if(!target&&Math.abs(dr)===1&&Math.abs(dc)===1&&
+      ((selected==="w"&&dr<0)||(selected==="b"&&dr>0))){
+      checkersBoard[row][col]=selected;
+      checkersBoard[from.row][from.col]="";
+      checkersTurn=checkersTurn==="w"?"b":"w";
+      checkersSelected=null;
+      document.getElementById("checkersStatus").textContent=checkersTurn==="w"?"Oq doiralar yuradi":"Qora doiralar yuradi";
+      renderCheckers();
+      return;
+    }
+  }
+  if(piece===checkersTurn){
+    checkersSelected={row,col};
+    renderCheckers();
+  }else{
+    checkersSelected=null;
+    renderCheckers();
+  }
+}
+renderCheckers();
+
+let tttState=Array(9).fill(""),tttTurn="X",tttFinished=false;
+function tttWinner(){
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const line of lines){
+    const [a,b,c]=line;
+    if(tttState[a]&&tttState[a]==tttState[b]&&tttState[a]==tttState[c]){
+      return tttState[a];
+    }
+  }
+  return tttState.every(Boolean)?"draw":null;
+}
+async function tttReward(winner){
+  if(winner==="X"){
+    try{
+      const d=await api("mini_game",{score:10});
+      state.profile=d.profile;
+      renderGame();
+    }catch(e){}
+  }
+}
+function renderTtt(){
+  const board=document.getElementById("tttBoard");
+  board.innerHTML="";
+  tttState.forEach((value,index)=>{
+    const cell=document.createElement("button");
+    cell.className="ttt-cell";
+    cell.textContent=value;
+    cell.onclick=()=>tttClick(index);
+    board.appendChild(cell);
+  });
+}
+function tttClick(index){
+  if(tttFinished||tttState[index])return;
+  tttState[index]=tttTurn;
+  tg?.HapticFeedback?.impactOccurred("light");
+  const result=tttWinner();
+  if(result){
+    tttFinished=true;
+    document.getElementById("tttStatus").textContent=
+      result==="draw"? "Durang":`${result} g‘alaba qildi`;
+    if(result==="X")tttReward(result);
+  }else{
+    tttTurn=tttTurn==="X"?"O":"X";
+    document.getElementById("tttStatus").textContent=`${tttTurn} yuradi`;
+  }
+  renderTtt();
+}
+document.getElementById("tttReset").onclick=()=>{
+  tttState=Array(9).fill("");tttTurn="X";tttFinished=false;
+  document.getElementById("tttStatus").textContent="X yuradi";
+  renderTtt();
+};
+renderTtt();
+load();
+</script>
+</body>
+</html>
