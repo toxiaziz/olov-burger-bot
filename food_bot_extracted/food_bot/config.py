@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).parent
 load_dotenv(BASE_DIR / ".env", encoding="utf-8-sig")
+secret_env = Path("/etc/secrets/.env")
+if secret_env.is_file():
+    load_dotenv(secret_env, encoding="utf-8-sig")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 # Bir nechta admin bo'lsa, vergul bilan yoziladi
